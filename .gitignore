@@ -1,0 +1,72 @@
+# ============================================================================
+# NexusPC — Security & Build Artifact .gitignore
+# Prevents accidental commits of personal state, tokens, keys, logs, or builds
+# ============================================================================
+
+# --- Runtime Private State, Secrets, Paired Devices & Audit Logs ---
+pc-companion/data/*
+!pc-companion/data/.gitkeep
+pc-companion/shared_files/*
+!pc-companion/shared_files/NexusPC_Shared_Readme.txt
+*.jsonl
+*.log
+.env
+.env.*
+!.env.example
+
+# --- Certificates, Keystores & Credentials ---
+*.jks
+*.keystore
+*.cer
+*.crt
+*.pem
+*.key
+*.p12
+*.pfx
+google-services.json
+GoogleService-Info.plist
+
+# --- Compiled Binaries & Packages ---
+*.apk
+*.aab
+*.exe
+*.dll
+*.pdb
+*.so
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# --- Node / Vite / Frontend ---
+mobile-app/node_modules/
+mobile-app/dist/
+node_modules/
+dist/
+.vite/
+
+# --- Android / Capacitor Local Machine Configs & Build Outputs ---
+mobile-app/android/local.properties
+mobile-app/android/.gradle/
+mobile-app/android/build/
+mobile-app/android/app/build/
+mobile-app/android/capacitor-cordova-android-plugins/
+mobile-app/android/app/src/main/assets/public/
+mobile-app/android/app/src/main/assets/capacitor.config.json
+mobile-app/android/app/src/main/assets/capacitor.plugins.json
+mobile-app/android/app/src/main/res/xml/config.xml
+*.iml
+.idea/
+
+# --- OS / Editor Junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp
+.part_tx_*

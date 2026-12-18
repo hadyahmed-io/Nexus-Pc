@@ -1,0 +1,69 @@
+{
+  "protocolVersion": "1.0.0",
+  "productName": "NexusPC Remote Control",
+  "defaultPorts": {
+    "httpApi": 8765,
+    "udpDiscovery": 48555,
+    "wolStandard": 9,
+    "wolAlt": 7,
+    "wolDiagnosticListener": 48556,
+    "remoteRelay": 8766
+  },
+  "powerStates": [
+    "ONLINE_AWAKE",
+    "SLEEPING",
+    "HIBERNATING",
+    "SHUTTING_DOWN",
+    "RESTARTING",
+    "POWERED_OFF_WOL_READY",
+    "UNREACHABLE"
+  ],
+  "connectionModes": [
+    "LOCAL_LAN",
+    "REMOTE_RELAY",
+    "VPN_MESH",
+    "OFFLINE"
+  ],
+  "permissions": [
+    "power_control",
+    "remote_desktop",
+    "input_control",
+    "app_launcher",
+    "media_control",
+    "system_monitor",
+    "file_transfer"
+  ],
+  "wsMessageTypes": {
+    "clientToServer": [
+      "AUTH_HANDSHAKE",
+      "PING",
+      "START_DESKTOP_STREAM",
+      "STOP_DESKTOP_STREAM",
+      "UPDATE_STREAM_CONFIG",
+      "FRAME_ACK",
+      "MOUSE_EVENT",
+      "KEYBOARD_EVENT",
+      "MEDIA_COMMAND",
+      "POWER_COMMAND"
+    ],
+    "serverToClient": [
+      "AUTH_OK",
+      "AUTH_ERROR",
+      "PONG",
+      "STATE_UPDATE",
+      "DESKTOP_FRAME",
+      "POWER_STATE_CHANGED",
+      "SHUTDOWN_COUNTDOWN",
+      "SECURITY_REVOKED",
+      "SESSION_PAUSED"
+    ]
+  },
+  "security": {
+    "pairingCodeLength": 6,
+    "pairingTtlSeconds": 300,
+    "sessionTtlSeconds": 2592000,
+    "replayWindowSeconds": 60,
+    "rateLimitPerMinute": 240,
+    "pairingRateLimitPerMinute": 10
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "NexusPC Ultimate Remote Control",
+  "short_name": "NexusPC",
+  "description": "Professional Smartphone-to-PC Remote Control, Wake-on-LAN, Remote Desktop & System Manager",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0E14",
+  "theme_color": "#0B0E14",
+  "orientation": "any"
+}
