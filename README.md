@@ -2,6 +2,9 @@
 
 A secure, full-featured smartphone-to-PC remote control system for **Windows 10 and Windows 11**. It transforms your Android or iOS smartphone into a wireless control center for managing PC power states, waking compatible systems via Wake-on-LAN (WoL), streaming and interacting with the live Windows desktop, launching applications, controlling media and CoreAudio volume, monitoring hardware telemetry, and transferring files across explicitly shared folders.
 
+> **Ready-to-Install Downloads (Built Cleanly on GitHub Actions):**
+> Download **`NexusPC-Android.apk`** (Native Android App) directly from [**GitHub Releases**](https://github.com/hadyahmed-io/Phone-windows/releases/latest) — no Android Studio required!
+
 ---
 
 ## 1. Architecture & Project Structure

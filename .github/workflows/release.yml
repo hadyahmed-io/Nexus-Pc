@@ -1,0 +1,125 @@
+name: Build & Publish NexusPC Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional tag name to publish (leave empty for build-only artifact check)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    name: Build Android APK (Clean Cloud Runner)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: mobile-app/package-lock.json
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install web dependencies & build production bundle
+        working-directory: mobile-app
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Compile Android APK via Gradle
+        working-directory: mobile-app/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon --console=plain
+          cp app/build/outputs/apk/debug/app-debug.apk ../../NexusPC-Android.apk
+
+      - name: Upload NexusPC-Android.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexuspc-android-apk
+          path: NexusPC-Android.apk
+          if-no-files-found: error
+
+  build-windows-tray:
+    name: Build Windows Companion Tray (Clean Cloud Runner)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile PCCompanionTray.exe cleanly without debug symbols
+        shell: powershell
+        run: |
+          $csc = "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /debug- /optimize+ /target:winexe /out:PCCompanionTray.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll pc-companion\native-tray\PCCompanionTray.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload PCCompanionTray.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexuspc-windows-tray
+          path: PCCompanionTray.exe
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-android-apk, build-windows-tray]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download built release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA-256 checksums
+        working-directory: release-assets
+        run: |
+          sha256sum NexusPC-Android.apk PCCompanionTray.exe > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          NOTES=$(cat <<'EOF'
+          ## NexusPC Release
+
+          All binaries in this release are built automatically from source on clean, ephemeral GitHub Actions cloud runners with zero personal or local machine data embedded.
+
+          ### Downloads
+          - **`NexusPC-Android.apk`** — Native Android Remote Control App (Android 7.0+ / API 24+, includes native ZXing camera QR scanner, 3-layer Wi-Fi auto-discovery, offline UDP Wake-on-LAN, Android Share Sheet file transfer, and native haptic feedback).
+          - **`PCCompanionTray.exe`** — Optional pre-compiled Native Windows System Tray & QR Console (also auto-compiled automatically by `start-nexuspc.bat`).
+          - **`SHA256SUMS.txt`** — Cryptographic SHA-256 verification hashes.
+
+          ### Quick Start
+          1. On Windows: clone or download this repository and double-click `start-nexuspc.bat`.
+          2. On Android: download and install `NexusPC-Android.apk` from the assets below, open NexusPC, and scan the QR code shown on your PC.
+          EOF
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/NexusPC-Android.apk release-assets/PCCompanionTray.exe release-assets/SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" release-assets/NexusPC-Android.apk release-assets/PCCompanionTray.exe release-assets/SHA256SUMS.txt --title "NexusPC $TAG" --notes "$NOTES" --latest
+          fi
