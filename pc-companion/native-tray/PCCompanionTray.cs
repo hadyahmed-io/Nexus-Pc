@@ -588,6 +588,7 @@ namespace NexusPCCompanion
             {
                 using (WebClient wc = new WebClient())
                 {
+                    wc.Proxy = null;
                     wc.Headers[HttpRequestHeader.ContentType] = "application/json";
                     wc.Encoding = Encoding.UTF8;
                     return wc.UploadString(apiBase + path, "POST", jsonBody);
@@ -606,6 +607,7 @@ namespace NexusPCCompanion
                 string raw;
                 using (WebClient wc = new WebClient())
                 {
+                    wc.Proxy = null;
                     wc.Encoding = Encoding.UTF8;
                     raw = wc.DownloadString(apiBase + "/api/local/dashboard");
                 }

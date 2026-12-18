@@ -58,7 +58,7 @@ Phone-Windows/
   ```
 
 ### Starting the PC Companion Stack
-Double-click [`start-nexuspc.bat`](./start-nexuspc.bat) or run the components directly:
+Double-click [`start-nexuspc.bat`](./start-nexuspc.bat) — on a fresh `git clone`, it automatically checks Python dependencies, builds `mobile-app/dist` (if Node.js is installed), compiles `PCCompanionTray.exe` using Windows' built-in `.NET` compiler, starts the background services, and opens the **Native Windows QR & Control Console** automatically. Or run the components directly:
 
 ```powershell
 # 1. Start the Optional Secure Remote Relay & Home WoL Gateway (Port 8766)
